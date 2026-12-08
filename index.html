@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#71839a" />
+    <title>CSGO 开箱模拟</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="game-shell" id="gameShell">
+      <div class="scene-backdrop" aria-hidden="true"></div>
+      <div class="scene-wash" aria-hidden="true"></div>
+
+      <header class="game-header">
+        <div class="header-left-tools">
+          <div class="mode-picker">
+            <button class="mode-picker-button" id="modePickerButton" type="button" aria-expanded="false">
+              <span class="mode-picker-mark"><img id="modePickerCase" alt="" /></span>
+              <span id="modePickerName">正在载入玩法</span>
+              <span class="picker-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="mode-menu" id="modeMenu" aria-hidden="true"></div>
+          </div>
+          <button class="custom-prize-button" id="customPrizeButton" type="button">自定义</button>
+        </div>
+
+        <div class="header-title">
+          <h1>开箱</h1>
+          <p>解锁 <strong id="modeTitle">武器箱</strong></p>
+        </div>
+      </header>
+
+      <main class="case-screen">
+        <section class="case-stage" id="caseStage" aria-labelledby="modeTitle">
+          <div class="case-visual" id="caseVisual">
+            <div class="case-floor-shadow" aria-hidden="true"></div>
+            <img class="case-image" id="caseImage" alt="武器箱" />
+            <div class="case-loading" id="caseLoading"><span></span><small>正在载入武器箱</small></div>
+          </div>
+        </section>
+
+        <div class="bottom-dock" id="bottomDock">
+          <section class="pool-section" aria-labelledby="poolTitle">
+            <div class="pool-heading">
+              <h2 id="poolTitle">这个箱子里可能有以下物品：</h2>
+            </div>
+            <div class="pool-viewport" id="poolViewport">
+              <div class="item-pool" id="itemPool"></div>
+            </div>
+          </section>
+          <section class="action-bar" id="actionBar">
+            <div class="key-message">
+              <img class="key-image" id="keyImage" alt="" />
+              <p id="keyMessage">使用武器箱钥匙</p>
+            </div>
+            <button class="open-button" id="openButton" type="button">开启</button>
+          </section>
+        </div>
+      </main>
+
+      <section class="roulette-panel" id="roulettePanel" aria-live="polite" aria-hidden="true">
+        <div class="roulette-title">
+          <h2>开箱</h2>
+          <p id="rouletteModeName">解锁武器箱</p>
+        </div>
+        <div class="roulette-window" id="rouletteWindow">
+          <div class="selector" aria-hidden="true"></div>
+          <div class="roulette-track" id="rouletteTrack"></div>
+          <div class="edge-fade edge-left" aria-hidden="true"></div>
+          <div class="edge-fade edge-right" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="reward-panel" id="rewardPanel" aria-hidden="true">
+        <div class="reward-glow" id="rewardGlow"></div>
+        <div class="reward-heading">
+          <h2 id="rewardFullName"></h2>
+          <div class="reward-rarity-line" id="rewardRarityLine"></div>
+        </div>
+        <div class="reward-divider"></div>
+        <div class="reward-toolbar">
+          <div class="info-wrap">
+            <button class="info-button" type="button" aria-label="查看物品信息">i</button>
+            <div class="info-tooltip">
+              <dl>
+                <div><dt>皮肤风格：</dt><dd id="infoStyle"></dd></div>
+                <div><dt>皮肤编号：</dt><dd id="infoPaint"></dd></div>
+                <div><dt>图案模板：</dt><dd id="infoPattern"></dd></div>
+                <div><dt>磨损率：</dt><dd id="infoWear"></dd></div>
+              </dl>
+            </div>
+          </div>
+          <button class="reward-close" id="rewardCloseButton" type="button">关闭</button>
+        </div>
+        <div class="reward-image-wrap"><img id="rewardImage" alt="" /></div>
+      </section>
+    </div>
+
+    <section class="custom-prize-modal" id="customPrizeModal" aria-hidden="true">
+      <form class="custom-prize-form" id="customPrizeForm">
+        <header>
+          <div>
+            <h2>自定义大奖</h2>
+            <p>选择箱内物品后信息自动锁定；上传图片后可编辑自定义信息。</p>
+          </div>
+          <button id="closeCustomPrize" type="button" aria-label="关闭">×</button>
+        </header>
+
+        <label class="form-field">大奖来源
+          <select id="prizeSource">
+            <option value="custom">上传自定义图片</option>
+            <option value="existing">选择当前玩法中的物品</option>
+          </select>
+        </label>
+
+        <label class="form-field" id="existingPrizeField">箱内物品
+          <select id="existingPrizeSelect"></select>
+        </label>
+
+        <label class="custom-image-upload" id="customImageUpload">
+          <input id="customPrizeImageInput" type="file" accept="image/*" />
+          <span id="customPrizeImagePreview">＋ 上传自定义图片</span>
+        </label>
+
+        <div class="custom-prize-fields" id="customPrizeFields">
+          <label class="form-field">武器名称<input id="prizeWeapon" required placeholder="例如：AWP" /></label>
+          <label class="form-field">皮肤名称<input id="prizeSkin" required placeholder="例如：巨龙传说" /></label>
+          <label class="form-field">品质
+            <select id="prizeRarity">
+              <option value="#4b69ff">军规级</option>
+              <option value="#8847ff">受限</option>
+              <option value="#d32ce6">保密</option>
+              <option value="#eb4b4b">隐秘</option>
+              <option value="#e4ae39">罕见特殊物品</option>
+            </select>
+          </label>
+          <label class="form-field">皮肤编号<input id="prizePaint" type="number" min="0" value="0" /></label>
+          <label class="form-field">皮肤风格<input id="prizeStyle" value="自定义涂装" /></label>
+        </div>
+
+        <footer class="custom-prize-actions">
+          <button class="prize-clear-button" id="clearCustomPrize" type="button">清除</button>
+          <button class="prize-save-button" type="submit">保存</button>
+        </footer>
+      </form>
+    </section>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
