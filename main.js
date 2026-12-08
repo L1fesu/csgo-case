@@ -5,7 +5,7 @@ const MODE_LABELS = {
   "love-gloves": "爱不释手套",
   "really-newbie": "你真牛大了",
   "anime-high": "二次元赛高",
-  "globe-slide": "大地球滑布",
+  "globe-slide": "大地球滑步",
   "almost-global": "就差一点点"
 };
 
